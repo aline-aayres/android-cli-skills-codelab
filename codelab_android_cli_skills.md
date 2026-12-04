@@ -15,15 +15,18 @@ O desenvolvimento Android tradicional depende fortemente da interface gráfica d
 O **Android CLI** e as **Android Skills** resolvem exatamente esse problema: oferecem uma interface de linha de comando unificada, rápida e *agent-friendly* para executar todo o ciclo de vida de um aplicativo Android sem precisar abrir a IDE.
 
 ### O que você vai aprender
-* Como instalar e validar o ambiente com o **Android CLI**.
-* Como inicializar projetos e personalizar preferências locais com o arquivo `.androidrc`.
+
+* Como instalar e validar o ambiente com o **Android CLI** (`android info` e `android init`).
+* Como criar projetos com `android create` e personalizar preferências globais com o arquivo `~/.androidrc`.
 * Como gerenciar SDKs, criar e iniciar emuladores diretamente pelo terminal.
-* Como compilar, instalar APKs e inspecionar logs de forma enxuta.
+* Como compilar, instalar APKs e inspecionar a interface de forma enxuta.
 * O que são **Android Skills** e como instalá-las para capacitar agentes de IA no seu projeto.
 * Como conduzir um fluxo prático de desenvolvimento assistido por IA no terminal.
 
 ### Pré-requisitos
+
 Antes de começar, certifique-se de ter:
+
 * Sistema operacional **macOS**, **Linux** ou **Windows** (com WSL2 ou PowerShell).
 * **JDK 17** ou superior instalado e configurado na variável `JAVA_HOME`.
 * **Git** instalado na máquina.
@@ -41,108 +44,97 @@ Nesta etapa, você vai instalar o **Android CLI** e verificar se todas as depend
 
 Escolha o método correspondente ao seu sistema operacional:
 
-**macOS / Linux (via Homebrew):**
+**macOS (Apple Silicon via script oficial):**
 ```bash
-brew install android-cli
+curl -fsSL https://dl.google.com/android/cli/latest/darwin_arm64/install.sh | bash
 ```
 
-**macOS / Linux (via script oficial):**
+**Linux (x86_64 via script oficial):**
 ```bash
-curl -fsSL https://dl.google.com/android/cli/install.sh | bash
+curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
 ```
 
-**Windows (via PowerShell):**
-```powershell
-irm https://dl.google.com/android/cli/install.ps1 | iex
+**Atualizando uma instalação existente:**
+```bash
+android update
 ```
 
-> **Nota:** Após a instalação via script, reinicie o terminal ou recarregue o perfil do seu shell (`source ~/.zshrc` ou `source ~/.bashrc`) para garantir que o binário `android` esteja no seu `PATH`.
+Positive
+: Após a instalação via script, reinicie o terminal ou recarregue o perfil do seu shell (`source ~/.zshrc` ou `source ~/.bashrc`) para garantir que o binário `android` esteja no seu `PATH`.
 
-### Verificando a instalação
+### Verificando a instalação e diagnosticando o ambiente
 
-Execute o comando abaixo para confirmar que a ferramenta está acessível:
+Execute os comandos abaixo para confirmar que a ferramenta está acessível e inspecionar o JDK, as variáveis de ambiente, o Android SDK e os dispositivos conectados:
 
 ```bash
 android --version
+android info
 ```
 
-Em seguida, execute o comando de diagnóstico para inspecionar o JDK, variáveis de ambiente, ferramentas de build e o Android SDK:
+A saída de `android info` exibirá os caminhos ativos do SDK e do Java configurados na máquina. Em seguida, inicialize os diretórios de configuração do Android CLI e instale a skill base `android-cli` para agentes de código:
 
 ```bash
-android doctor
+android init
 ```
 
-A saída exibirá um checklist com o status de cada componente (`[✓]` ou `[!]`). Caso o Android SDK ainda não esteja instalado ou configurado na máquina, o próprio `android doctor` indicará o comando exato para corrigir ou instalar os componentes básicos.
+## 3. Criação de Projetos e Configuração `~/.androidrc`
+Duration: 5
 
----
-
-## 3. Inicialização de Projetos e Configuração `.androidrc`
-Duration: 05:00
-
-O Android CLI permite tanto iniciar um projeto novo a partir de templates modernos quanto configurar um repositório existente para responder aos comandos rápidos do terminal.
+O Android CLI permite criar novos projetos Android diretamente pelo terminal e definir flags padrão para evitar repetições em cada comando.
 
 ### Criando um novo projeto
 
-Crie um diretório de trabalho e inicialize um aplicativo base em Kotlin com Jetpack Compose:
+Use `android create` informando o pacote (`--name`) e o diretório de destino (`--output`):
 
 ```bash
-mkdir hello-android-cli
+android create --name=com.example.hellocli --output=./hello-android-cli
 cd hello-android-cli
-android init --name "HelloCLI" --package "com.example.hellocli" --template compose
 ```
 
-> **Dica:** Se você já estiver dentro da pasta de um projeto Android existente, basta rodar `android init` sem flags. O CLI detectará a estrutura do Gradle automaticamente e criará o arquivo de configuração local.
+Para inspecionar os módulos, variantes e metadados do projeto gerado, execute:
 
-### Configurando o arquivo `.androidrc`
-
-Durante a inicialização, um arquivo oculto chamado `.androidrc` é gerado na raiz do projeto. Ele funciona como o perfil local do workspace, evitando que você precise digitar flags repetitivas em cada comando.
-
-Abra ou edite o arquivo `.androidrc` para deixá-lo semelhante ao exemplo abaixo:
-
-```json
-{
-  "project": {
-    "defaultModule": "app",
-    "defaultVariant": "debug"
-  },
-  "sdk": {
-    "compileSdk": 35,
-    "targetSdk": 35,
-    "minSdk": 24
-  },
-  "emulator": {
-    "defaultAvd": "Pixel_8_API_35",
-    "headless": false
-  },
-  "output": {
-    "format": "concise"
-  }
-}
+```bash
+android describe
 ```
 
-A opção `"format": "concise"` é especialmente útil: ela reduz o excesso de logs verbosos do Gradle, exibindo apenas o progresso essencial e mensagens de erro claras (ideal tanto para leitura humana quanto para economizar tokens quando usado por agentes de IA).
+### Configurando o arquivo `~/.androidrc`
 
----
+O Android CLI não cria o arquivo de configuração automaticamente nem utiliza formato JSON. Em vez disso, ele lê um arquivo de texto chamado `.androidrc` localizado no **diretório home do usuário** (`~/.androidrc` no macOS/Linux ou `%USERPROFILE%\.androidrc` no Windows), onde cada linha representa uma flag global da CLI passada exatamente como no terminal:
+
+```bash
+cat << 'EOF' > ~/.androidrc
+--sdk=/Users/$USER/Library/Android/sdk
+--verbose
+EOF
+```
+
+Para confirmar que o arquivo foi carregado sem avisos de sintaxe, execute:
+
+```bash
+android info
+```
+
+Negative
+: Não insira JSON ou configurações específicas de build (`compileSdk`, `minSdk`) no `~/.androidrc`, pois o parser gerará erro (`Unrecognized subcommand`). No Linux, ajuste o caminho do SDK para `/home/$USER/Android/Sdk` conforme exibido na saída do `android info`.
 
 ## 4. Gerenciando SDKs e Emuladores pelo Terminal
-Duration: 05:00
+Duration: 5
 
-Esqueça a necessidade de abrir o *SDK Manager* ou o *Device Manager* apenas para baixar uma imagem de sistema ou subir um dispositivo virtual.
+Esqueça a necessidade de abrir o *SDK Manager* ou o *Device Manager* apenas para baixar uma plataforma ou subir um dispositivo virtual.
 
 ### Gerenciando pacotes do SDK
 
 Para listar os pacotes instalados e disponíveis:
 
 ```bash
-android sdk list --installed
+android sdk list --all
 ```
 
-Para instalar uma versão específica da plataforma Android, Build Tools e a imagem de sistema do emulador em um único comando:
+Para instalar uma versão específica da plataforma Android:
 
 ```bash
-android sdk install "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;arm64-v8a"
+android sdk install platforms/android-35
 ```
-*(Em máquinas x86_64 sem suporte ARM, substitua `arm64-v8a` por `x86_64`.)*
 
 ### Criar, listar, iniciar e parar um Emulador (AVD)
 
@@ -165,53 +157,43 @@ android emulator start medium_phone
 android emulator stop medium_phone
 ```
 
----
+Positive
+: Caso você já tenha um AVD chamado `medium_phone` criado anteriormente pelo Android Studio, o comando `create` exibirá um aviso informando que ele já existe. Nesse caso, basta iniciá-lo diretamente com `android emulator start medium_phone` ou criar outro perfil disponível da lista (como `small_phone`).
 
-## 5. Build, Execução e Diagnóstico Rápido
-Duration: 05:00
+## 5. Build, Execução e Inspeção Rápida
+Duration: 5
 
-Com o projeto configurado e o emulador ativo, todo o ciclo de compilação, instalação e leitura de logs acontece em poucos segundos.
+Com o projeto configurado e o emulador ativo, todo o ciclo de compilação, instalação e inspeção da tela acontece em poucos segundos.
 
 ### Compilando e executando o app
 
-Para compilar a variante padrão (`debug`), instalar o APK no emulador ativo e abrir a `MainActivity` automaticamente:
+Para compilar a variante padrão (`debug`), implantar o APK via instalação incremental no emulador ativo e abrir a `MainActivity` automaticamente:
 
 ```bash
-android run
+android run :app
 ```
 
-Se desejar apenas compilar o APK ou gerar um Android App Bundle (AAB) para release:
+Se desejar apenas compilar os artefatos ou instalar um APK já gerado sem abrir o aplicativo:
 
 ```bash
-android build --variant release --bundle
+android build :app:assembleDebug
+android install --apks=app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### Executando testes automatizados
+### Inspecionando layout e capturando tela
 
-Rode os testes unitários locais sem precisar lembrar o nome completo da task do Gradle:
+Para validar a hierarquia de elementos renderizados na tela atual em formato JSON ou capturar uma imagem do emulador:
 
 ```bash
-android test unit
+# Exporta a árvore de elementos interativos da tela atual em JSON
+android layout
+
+# Captura uma screenshot da tela do emulador em PNG
+android screen capture -o tela_atual.png
 ```
-
-Ou execute testes instrumentados diretamente no emulador conectado:
-
-```bash
-android test connected
-```
-
-### Inspecionando logs filtrados
-
-Para acompanhar os logs apenas do pacote do seu aplicativo (filtrando o ruído global do sistema Android):
-
-```bash
-android logcat --app com.example.hellocli --level warn
-```
-
----
 
 ## 6. Introdução às Android Skills
-Duration: 04:00
+Duration: 4
 
 ### O que são Android Skills?
 
@@ -220,72 +202,65 @@ Agentes de IA de propósito geral frequentemente cometem erros ao escrever códi
 As **Android Skills** (mantidas oficialmente no repositório `android/skills`) são pacotes modulares de conhecimento, instruções estruturadas e fluxos de trabalho validados que ensinam agentes de código a operar como especialistas Android.
 
 Cada *Skill* contém:
+
 * **Diretrizes arquiteturais e boas práticas atualizadas** (ex.: Compose, Navigation, Room, Coroutines, Material 3).
 * **Instruções de uso de ferramentas** (como operar o próprio `android` CLI para validar código).
 * **Padrões de verificação** para que o agente compile, teste e corrija os próprios erros antes de entregar a resposta final.
 
 ### Explorando o catálogo de Skills
 
-Você pode consultar todas as skills oficiais disponíveis diretamente pelo terminal:
+Você pode pesquisar e consultar as skills oficiais disponíveis diretamente pelo terminal:
 
 ```bash
-android skills search
+android skills find compose
 ```
 
 Entre as principais skills disponíveis no catálogo oficial, destacam-se:
-* `android-cli`: Ensina o agente a usar os comandos do Android CLI (`build`, `run`, `test`, `logcat`) para verificar o próprio código.
-* `jetpack-compose`: Padrões modernos de UI declarativa, hoisting de estado, performance e Material 3.
+
+* `android-cli`: Instalada automaticamente via `android init`; ensina o agente a usar os comandos do Android CLI (`build`, `run`, `layout`, `screen`) para verificar o próprio código.
+* `jetpack-compose-performance`: Padrões modernos de UI declarativa, recomposição eficiente e boas práticas no Jetpack Compose.
 * `android-architecture`: Guia oficial de arquitetura em camadas (UI, Domain, Data) e injeção de dependências com Hilt.
-* `android-testing`: Boas práticas para testes unitários, Compose UI Tests e fakes.
 
----
+## 7. Instalando e Configurando Skills no Ambiente
+Duration: 5
 
-## 7. Instalando e Configurando Skills no Projeto
-Duration: 05:00
-
-Nesta etapa, você vai adicionar skills ao seu projeto para que qualquer agente compatível consiga utilizá-las automaticamente.
+Nesta etapa, você vai adicionar skills ao seu ambiente para que qualquer agente compatível consiga utilizá-las automaticamente.
 
 ### Adicionando skills essenciais
 
-Na raiz do projeto `hello-android-cli`, instale a skill de operação do CLI e a skill de Jetpack Compose:
+Instale a skill de performance do Jetpack Compose usando `android skills add`:
 
 ```bash
-android skills add android-cli
-android skills add jetpack-compose
+android skills add jetpack-compose-performance
 ```
 
 ### Onde as skills são armazenadas?
 
-Ao executar `android skills add`, o CLI baixa as definições da skill e as organiza na estrutura padrão reconhecida pelos agentes de IA no seu workspace (como `.agents/skills/` ou `.gemini/skills/`, dependendo da configuração do projeto):
+Ao executar `android init` e `android skills add`, o CLI instala os arquivos `SKILL.md` nos diretórios de configuração reconhecidos pelos agentes compatíveis instalados na máquina (como Gemini CLI, Claude Code, Antigravity ou Cursor):
 
 ```text
-hello-android-cli/
-├── .androidrc
-├── .agents/
-│   └── skills/
-│       ├── android-cli/
-│       │   └── SKILL.md
-│       └── jetpack-compose/
-│           └── SKILL.md
-├── app/
-└── build.gradle.kts
+~/.agents/skills/
+├── android-cli/
+│   └── SKILL.md
+└── jetpack-compose-performance/
+    └── SKILL.md
 ```
 
 ### Gerenciando skills instaladas
 
-Para listar as skills ativas no projeto atual e verificar se há atualizações disponíveis no repositório oficial:
+Para listar as skills ativas (inclusive filtrando por agente específico) e atualizá-las para a versão mais recente do repositório oficial:
 
 ```bash
 android skills list
-android skills update
+android skills list --agent=gemini
+android skills update --all
 ```
 
-> **Dica:** Você pode versionar a pasta `.agents/skills/` no Git do seu time para garantir que todos os desenvolvedores e agentes de CI/CD sigam exatamente os mesmos padrões de código.
-
----
+Positive
+: Caso precise remover uma skill que não utiliza mais, execute `android skills remove <id-da-skill>`.
 
 ## 8. Fluxo Prático com Agente de IA
-Duration: 06:00
+Duration: 6
 
 Agora vamos unir o **Android CLI** e as **Android Skills** em um fluxo real de desenvolvimento assistido por agente no terminal.
 
@@ -294,10 +269,10 @@ Agora vamos unir o **Android CLI** e as **Android Skills** em um fluxo real de d
 Abra o seu agente de IA favorito no terminal na raiz do projeto `hello-android-cli` (por exemplo, executando `gemini`, `claude` ou `codex`) e envie o seguinte prompt:
 
 ```text
-Usando as Android Skills instaladas no projeto:
+Usando as Android Skills instaladas:
 1. Crie uma tela em Jetpack Compose com um contador interativo e histórico das últimas 5 ações.
-2. Siga as diretrizes de gerenciamento de estado da skill jetpack-compose.
-3. Utilize o Android CLI (skill android-cli) para compilar o projeto, rodar os testes unitários e instalar o app no emulador ativo. Se houver algum erro de compilação, corrija antes de concluir.
+2. Siga as diretrizes de boas práticas e performance da skill jetpack-compose-performance.
+3. Utilize o Android CLI (skill android-cli) para compilar o projeto e instalar o app no emulador ativo com android run :app. Em seguida, valide os elementos renderizados usando android layout.
 ```
 
 ### O que acontece nos bastidores?
@@ -318,16 +293,17 @@ Parabéns! Você configurou um ambiente moderno de desenvolvimento Android centr
 
 | Tarefa | Comando |
 | :--- | :--- |
-| Verificar saúde do ambiente | `android doctor` |
-| Inicializar projeto / `.androidrc` | `android init` |
-| Gerenciar SDKs | `android sdk install "<pacote>"` |
-| Iniciar emulador | `android emu start <nome> --wait` |
-| Compilar, instalar e abrir app | `android run` |
-| Rodar testes unitários | `android test unit` |
-| Filtrar logs do aplicativo | `android logcat --app <pacote>` |
-| Buscar e instalar Android Skills | `android skills add <nome-da-skill>` |
+| Verificar ambiente e SDK | `android info` |
+| Inicializar CLI e skill base | `android init` |
+| Criar novo projeto | `android create --name=<pacote> --output=<dir>` |
+| Gerenciar SDKs | `android sdk install platforms/android-35` |
+| Criar e iniciar emulador | `android emulator create medium_phone` / `android emulator start medium_phone` |
+| Compilar, instalar e abrir app | `android run :app` |
+| Inspecionar UI e capturar tela | `android layout` / `android screen capture -o <arquivo>` |
+| Buscar e instalar Android Skills | `android skills find <termo>` / `android skills add <id>` |
 
 ### Próximos passos
+
 * **Explore a documentação oficial:** Acesse [developer.android.com/tools/agents/android-cli](https://developer.android.com/tools/agents/android-cli) para consultar todas as flags avançadas de build e diagnóstico.
 * **Conheça o repositório de Skills:** Visite [github.com/android/skills](https://github.com/android/skills) para acompanhar novas skills oficiais.
-* **Crie sua própria Skill interna:** Experimente criar um arquivo `SKILL.md` customizado dentro de `.agents/skills/` documentando o Design System ou a arquitetura específica da sua empresa.
+* **Crie sua própria Skill interna:** Experimente criar um arquivo `SKILL.md` customizado documentando o Design System ou a arquitetura específica da sua empresa.
