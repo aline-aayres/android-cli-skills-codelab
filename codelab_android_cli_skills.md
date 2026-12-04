@@ -3,12 +3,12 @@ id: android-cli-skills-codelab
 categories: Android, CLI, AI Agents, Productivity
 tags: android-cli, android-skills, gemini, terminal, devops
 status: Published
-authors: Aline Ayres
+author: Aline Ayres
 
 # Codelab Android CLI e Android Skills: Desenvolvimento Android com Agentes de IA pelo Terminal
 
 ## 1. Introdução e Pré-requisitos
-Duration: 3
+Duration: 03:00
 
 O desenvolvimento Android tradicional depende fortemente da interface gráfica do Android Studio para gerenciar SDKs, configurar emuladores, compilar projetos e depurar falhas. Embora a IDE seja poderosa, esse fluxo pode ser pesado e cria atritos quando você deseja trabalhar rapidamente pelo terminal, automatizar tarefas em pipelines ou integrar **agentes de IA** (como Gemini CLI, Antigravity, Claude Code ou Cursor) ao seu ciclo de desenvolvimento.
 
@@ -33,8 +33,10 @@ Antes de começar, certifique-se de ter:
 * Acesso ao terminal com conexão à internet para download de pacotes.
 * *(Opcional)* Um agente de código baseado em terminal instalado (ex.: Gemini CLI, Claude Code, Codex ou Antigravity) para a etapa prática final.
 
+---
+
 ## 2. Instalação e Diagnóstico do Ambiente
-Duration: 4
+Duration: 04:00
 
 Nesta etapa, você vai instalar o **Android CLI** e verificar se todas as dependências do sistema estão prontas para compilar e executar aplicativos Android.
 
@@ -275,13 +277,15 @@ Usando as Android Skills instaladas:
 
 ### O que acontece nos bastidores?
 
-1. **Carregamento de contexto:** O agente detecta automaticamente os arquivos `SKILL.md` de `jetpack-compose-performance` e `android-cli`.
+1. **Carregamento de contexto:** O agente detecta automaticamente os arquivos `SKILL.md` de `jetpack-compose` e `android-cli`.
 2. **Geração idiomática:** O código gerado utiliza `remember`, `mutableStateOf` ou `StateFlow` com *state hoisting* adequado e componentes Material 3 atualizados.
-3. **Loop de autoverificação:** Em vez de apenas escrever o código e encerrar, o agente executa `android build` e `android run :app` pelo terminal.
-4. **Inspeção visual/estrutural:** O agente executa `android layout` para confirmar que os botões e textos do contador aparecem na árvore de UI do emulador.
+3. **Loop de autoverificação:** Em vez de apenas escrever o código e encerrar, o agente executa `android build` e `android test unit` pelo terminal.
+4. **Correção autônoma:** Caso falte algum import ou ocorra erro de sintaxe, o agente lê a saída enxuta do CLI, ajusta o arquivo Kotlin e executa `android run` até confirmar que o aplicativo está rodando no emulador.
+
+---
 
 ## 9. Conclusão e Próximos Passos
-Duration: 2
+Duration: 02:00
 
 Parabéns! Você configurou um ambiente moderno de desenvolvimento Android centrado no terminal e preparado para colaboração eficiente com agentes de IA.
 
