@@ -144,24 +144,25 @@ android sdk install "platforms;android-35" "build-tools;35.0.0" "system-images;a
 ```
 *(Em máquinas x86_64 sem suporte ARM, substitua `arm64-v8a` por `x86_64`.)*
 
-### Criando e iniciando um Emulador (AVD)
+### Criar, listar, iniciar e parar um Emulador (AVD)
 
-Crie o dispositivo virtual configurado anteriormente no seu `.androidrc`:
-
-```bash
-android emu create --name "Pixel_8_API_35" --device "pixel_8" --package "system-images;android-35;google_apis;arm64-v8a"
-```
-
-Inicie o emulador em segundo plano e aguarde até que o sistema operacional esteja completamente inicializado:
+Use o conjunto de comandos `android emulator` para consultar os perfis disponíveis (`medium_phone`, `small_phone`, `medium_tablet`, `foldable_1_1`, `foldable_4_3`, `small_desktop`, `medium_desktop`, `large_desktop`), criar um dispositivo virtual e gerenciar sua execução pelo terminal:
 
 ```bash
-android emu start Pixel_8_API_35 --wait
-```
+# 1. Lista os perfis de dispositivos suportados
+android emulator create --list-profiles
 
-Verifique se o dispositivo está pronto para receber builds:
+# 2. Cria um novo AVD a partir de um perfil (o nome do AVD segue o nome do perfil)
+android emulator create medium_phone
 
-```bash
-android devices
+# 3. Lista os emuladores configurados na máquina
+android emulator list
+
+# 4. Inicia o emulador e aguarda o boot completo
+android emulator start medium_phone
+
+# 5. Encerra a instância do emulador ao finalizar os testes
+android emulator stop medium_phone
 ```
 
 ---
