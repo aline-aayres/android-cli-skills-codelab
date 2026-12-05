@@ -8,7 +8,7 @@ Um guia prático e interativo no formato **Google Codelabs** ensinando como acel
 
 ## 📋 O que você vai aprender
 
-* **Configuração do Ambiente:** Instalação e diagnóstico do Android CLI (`android doctor`).
+* **Configuração do Ambiente:** Instalação e diagnóstico do ambiente do Android CLI.
 * **Automação de Workspace:** Inicialização de projetos com `android init` e configuração persistente via `.androidrc`.
 * **Gerenciamento via Terminal:** Controle de pacotes do SDK e criação/execução de emuladores (AVDs) sem depender da interface gráfica da IDE.
 * **Build & Diagnóstico Rápido:** Compilação, instalação de APKs e filtragem de logs diretamente no fluxo do terminal.
